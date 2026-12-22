@@ -30,6 +30,7 @@ env:
 jobs:
   linters:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     name: linters
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -48,6 +49,7 @@ jobs:
   mod-tidy:
     name: mod-tidy
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Check out code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,6 +67,7 @@ jobs:
   unit:
     name: unit
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: jdx/mise-action@c2a87611a18de5b3828c5652fe268e992400cb5c # v4.3.0
@@ -73,7 +76,7 @@ jobs:
           cache: true
       - run: mise run vet
       - name: unit tests
-        run: go test -race -shuffle=on -count=1 -timeout 10m -short ./...
+        run: go test -race -shuffle=on -count=1 -timeout 5m -short ./...
 
   # Integration tests need the private pgfresh module, so they only run where
   # PGFRESH_TOKEN is available: pushes and PRs from branches in this repository.
@@ -81,6 +84,7 @@ jobs:
   integration:
     name: integration (pg${{ matrix.postgres }})
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [mod-tidy, linters]
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     strategy:
@@ -125,11 +129,12 @@ jobs:
         run: docker pull "$POSTGRES_IMAGE"
       - name: integration tests
         working-directory: integration
-        run: go test -race -shuffle=on -count=1 -timeout 10m ./...
+        run: go test -race -shuffle=on -count=1 -timeout 5m ./...
 
   build:
     name: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     needs: [mod-tidy, linters, unit]
     steps:
       - name: Check out code
@@ -144,9 +149,9 @@ jobs:
 
   container:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: [linters, mod-tidy, build, integration]
     if: >-
-      !cancelled() && needs.build.result == 'success' &&
       github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/'))
     permissions:
       packages: write

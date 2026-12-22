@@ -70,7 +70,7 @@ run = "go vet -tags integration,acceptance ./..."
 
 [tasks.test]
 description = "Unit tests with the race detector and shuffled order"
-run = "go test -race -shuffle=on -short ./..."
+run = "go test -race -shuffle=on -timeout 5m -short ./..."
 
 [tasks."test:integration"]
 description = "Integration tests against one Postgres major (POSTGRES_MAJOR, default 18), or the server in PGFRESH_URL"
@@ -79,7 +79,7 @@ run = """
 major="${POSTGRES_MAJOR:-18}"
 export POSTGRES_IMAGE="${POSTGRES_IMAGE:-postgres:${major}-alpine}"
 export PGFRESH_ID="${PGFRESH_ID:-postgres_exporter-pg${major}}"
-go test -race -shuffle=on -count=1 ./...
+go test -race -shuffle=on -count=1 -timeout 5m ./...
 """
 
 [tasks."test:golden-update"]
@@ -89,7 +89,7 @@ run = """
 major="${POSTGRES_MAJOR:-18}"
 export POSTGRES_IMAGE="${POSTGRES_IMAGE:-postgres:${major}-alpine}"
 export PGFRESH_ID="${PGFRESH_ID:-postgres_exporter-pg${major}}"
-go test -count=1 -run TestGolden ./... -update
+go test -count=1 -timeout 5m -run TestGolden ./... -update
 """
 
 [tasks."test:matrix"]
