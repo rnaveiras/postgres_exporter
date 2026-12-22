@@ -1,11 +1,11 @@
 # Tool versions and developer entry points. Renovate keeps the versions moving.
 [tools]
-go = "1.27.1"
-golangci-lint = "2.13.2"
-hk = "2.2.0"
+go = "1.27.5"
+golangci-lint = "2.15.0"
+hk = "2.18.0"
 pkl = "0.32.1"
 pitchfork = "2.27.0"
-actionlint = "1.7.12"
+arbitre = "3.1.0"
 hadolint = "2.15.1"
 gitleaks = "8.30.1"
 shellcheck = "0.11.0"
@@ -22,7 +22,9 @@ yamllint = "1.38.0"
 # (2025-09-18) instead of through their CI. Its gitHead 2eb9830 is the "Releasing 16 new packages" commit
 # in yarnpkg/berry. Remove the exemption when renovate stops depending on that version.
 bun = "1.4.2"
-"npm:renovate" = { version = "44.115.7", trust_policy_excludes = ["@yarnpkg/libzip@3.2.2"] }
+"npm:renovate" = { version = "44.115.7", trust_policy_excludes = [
+  "@yarnpkg/libzip@3.2.2",
+] }
 
 [env]
 # pgfresh is a private module. The token itself is never stored here; see CONTRIBUTING.md.
