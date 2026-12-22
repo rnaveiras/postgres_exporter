@@ -39,7 +39,7 @@ func TestGolden(t *testing.T) {
 
 	want, err := os.ReadFile(path)
 	if errors.Is(err, fs.ErrNotExist) && pgMajor > collector.MaxTestedVersion {
-		// an untested major (the experimental CI job) has no golden file until it becomes supported.
+		// an untested major has no golden file until it becomes supported.
 		t.Skipf("no golden file for untested PostgreSQL %d", pgMajor)
 	}
 	require.NoError(t, err, "run `go test -run TestGolden -update` to create it")

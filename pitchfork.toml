@@ -7,31 +7,6 @@ namespace = "pgexp"
 PGUSER = "postgres"
 PGPASSWORD = "postgres"
 
-# ---- PG14 ----------------------------------------------------------------------------------------
-
-[daemons.pg14]
-run = "exec docker run --rm --name pgexp-pg14 -p 5414:5432 -e POSTGRES_PASSWORD=$PGPASSWORD -v $PWD/docker/postgresql.conf:/etc/postgresql/postgresql.conf:ro postgres:14-alpine postgres -c config_file=/etc/postgresql/postgresql.conf -c shared_preload_libraries=pg_stat_statements"
-ready_cmd = "docker exec pgexp-pg14 pg_isready -h 127.0.0.1 -U postgres"
-stop_signal = { signal = "SIGTERM", timeout = "20s" }
-hooks = { on_exit = "docker rm -f pgexp-pg14 >/dev/null 2>&1 || true" }
-
-# Creates the monitoring role and pg_stat_statements. Idempotent, reruns on every start.
-[daemons.seed-pg14]
-run = "docker exec -i pgexp-pg14 psql -U postgres -v ON_ERROR_STOP=1 < docker/sql/monitoring-role.sql"
-oneshot = true
-depends = ["pg14"]
-
-# Exporter from source, connected as the least-privilege role. Restarts on Go changes.
-[daemons.exporter-pg14]
-run = "exec go run . --log.level=debug --web.listen-address=127.0.0.1:9187"
-mise = true
-depends = ["seed-pg14"]
-watch = ["**/*.go", "go.mod", "go.sum"]
-port = 9187
-ready_http = "http://127.0.0.1:9187/metrics"
-stop_signal = { signal = "SIGINT", timeout = "10s" }
-env = { PGHOST = "127.0.0.1", PGPORT = "5414", PGUSER = "postgres_exporter", PGPASSWORD = "postgres_exporter", PGDATABASE = "postgres", PGSSLMODE = "disable" }
-
 # ---- PG15 ----------------------------------------------------------------------------------------
 
 [daemons.pg15]
@@ -132,25 +107,25 @@ ready_http = "http://127.0.0.1:9187/metrics"
 stop_signal = { signal = "SIGINT", timeout = "10s" }
 env = { PGHOST = "127.0.0.1", PGPORT = "5418", PGUSER = "postgres_exporter", PGPASSWORD = "postgres_exporter", PGDATABASE = "postgres", PGSSLMODE = "disable" }
 
-# ---- PG19beta ----------------------------------------------------------------------------------------
+# ---- PG19 ----------------------------------------------------------------------------------------
 
-[daemons.pg19beta]
-run = "exec docker run --rm --name pgexp-pg19beta -p 5419:5432 -e POSTGRES_PASSWORD=$PGPASSWORD -v $PWD/docker/postgresql.conf:/etc/postgresql/postgresql.conf:ro postgres:19beta4-alpine postgres -c config_file=/etc/postgresql/postgresql.conf -c shared_preload_libraries=pg_stat_statements"
-ready_cmd = "docker exec pgexp-pg19beta pg_isready -h 127.0.0.1 -U postgres"
+[daemons.pg19]
+run = "exec docker run --rm --name pgexp-pg19 -p 5419:5432 -e POSTGRES_PASSWORD=$PGPASSWORD -v $PWD/docker/postgresql.conf:/etc/postgresql/postgresql.conf:ro postgres:19-alpine postgres -c config_file=/etc/postgresql/postgresql.conf -c shared_preload_libraries=pg_stat_statements"
+ready_cmd = "docker exec pgexp-pg19 pg_isready -h 127.0.0.1 -U postgres"
 stop_signal = { signal = "SIGTERM", timeout = "20s" }
-hooks = { on_exit = "docker rm -f pgexp-pg19beta >/dev/null 2>&1 || true" }
+hooks = { on_exit = "docker rm -f pgexp-pg19 >/dev/null 2>&1 || true" }
 
 # Creates the monitoring role and pg_stat_statements. Idempotent, reruns on every start.
-[daemons.seed-pg19beta]
-run = "docker exec -i pgexp-pg19beta psql -U postgres -v ON_ERROR_STOP=1 < docker/sql/monitoring-role.sql"
+[daemons.seed-pg19]
+run = "docker exec -i pgexp-pg19 psql -U postgres -v ON_ERROR_STOP=1 < docker/sql/monitoring-role.sql"
 oneshot = true
-depends = ["pg19beta"]
+depends = ["pg19"]
 
 # Exporter from source, connected as the least-privilege role. Restarts on Go changes.
-[daemons.exporter-pg19beta]
+[daemons.exporter-pg19]
 run = "exec go run . --log.level=debug --web.listen-address=127.0.0.1:9187"
 mise = true
-depends = ["seed-pg19beta"]
+depends = ["seed-pg19"]
 watch = ["**/*.go", "go.mod", "go.sum"]
 port = 9187
 ready_http = "http://127.0.0.1:9187/metrics"
@@ -179,15 +154,12 @@ hooks = { on_exit = "docker rm -f pgexp-grafana >/dev/null 2>&1 || true" }
 daemons = ["pg18", "seed-pg18", "exporter-pg18", "prometheus", "grafana"]
 
 [groups.matrix]
-daemons = ["seed-pg14", "seed-pg15", "seed-pg16", "seed-pg17", "seed-pg18"]
-
-[groups.beta]
-daemons = ["seed-pg19beta"]
+daemons = ["seed-pg15", "seed-pg16", "seed-pg17", "seed-pg18", "seed-pg19"]
 
 [groups.all]
 daemons = [
-  "pg14", "pg15", "pg16", "pg17", "pg18", "pg19beta",
-  "seed-pg14", "seed-pg15", "seed-pg16", "seed-pg17", "seed-pg18", "seed-pg19beta",
-  "exporter-pg14", "exporter-pg15", "exporter-pg16", "exporter-pg17", "exporter-pg18", "exporter-pg19beta",
+  "pg15", "pg16", "pg17", "pg18", "pg19",
+  "seed-pg15", "seed-pg16", "seed-pg17", "seed-pg18", "seed-pg19",
+  "exporter-pg15", "exporter-pg16", "exporter-pg17", "exporter-pg18", "exporter-pg19",
   "prometheus", "grafana",
 ]

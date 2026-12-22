@@ -71,8 +71,8 @@
   "prConcurrentLimit": 10,
   "dependencyDashboard": true,
   // compose.yaml runs one postgres service per supported major as a test
-  // matrix, so no service may cross majors: an unpinned 14 would follow
-  // upstream to 18 and silently drop 14 from coverage. One rule per major is
+  // matrix, so no service may cross majors: an unpinned 15 would follow
+  // upstream to 19 and silently drop 15 from coverage. One rule per major is
   // needed because each pairs matchCurrentVersion (which service it applies
   // to) with a matching allowedVersions (the ceiling for that service) — a
   // single combined rule could not vary the ceiling per service. Adding a
@@ -153,19 +153,6 @@
       "matchPackageNames": [
         "postgres"
       ],
-      "matchCurrentVersion": "/^14\\./",
-      "allowedVersions": "/^14\\./"
-    },
-    {
-      "matchManagers": [
-        "docker-compose"
-      ],
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "postgres"
-      ],
       "matchCurrentVersion": "/^15\\./",
       "allowedVersions": "/^15\\./"
     },
@@ -208,7 +195,6 @@
       "matchCurrentVersion": "/^18\\./",
       "allowedVersions": "/^18\\./"
     },
-    // Takes effect once 19 is GA and the compose tag becomes 19.x.
     {
       "matchManagers": [
         "docker-compose"

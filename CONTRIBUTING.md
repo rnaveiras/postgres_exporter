@@ -24,7 +24,7 @@ On git 2.54+ you can instead run `hk install --global --mise` once per machine.
 | `mise run modernize` | Apply the `go fix` modernizers. |
 | `mise run test` | Unit tests with `-race -shuffle=on`. |
 | `mise run test:integration` | Integration tests against one Postgres major (`POSTGRES_MAJOR`, default 18). |
-| `mise run test:matrix` | Integration tests against 14 to 18 in turn. |
+| `mise run test:matrix` | Integration tests against 15 to 19 in turn. |
 | `mise run test:golden-update` | Rewrite the golden file for `POSTGRES_MAJOR` after a deliberate metric change. |
 | `mise run build` | Build the binary into `.build/` with promu. |
 | `mise run tarball` | Build the release tarball into `.build/`. |
@@ -55,15 +55,14 @@ change), Prometheus and Grafana in the background. Docker is required.
 ```sh
 mise run stack:up                 # Postgres 18 + exporter + Prometheus + Grafana
 PGEXP_PG=16 mise run stack:up     # same, scraping Postgres 16
-mise run stack:matrix             # Postgres 14 to 18 side by side
-mise run stack:beta               # Postgres 19 beta
+mise run stack:matrix             # Postgres 15 to 19 side by side
 mise run stack:down               # stop everything
 pitchfork logs exporter-pg18      # follow one daemon
 ```
 
 | Service | Address |
 |---|---|
-| Postgres `<major>` | `127.0.0.1:54<major>` (5414 to 5419), user `postgres`, password `postgres` |
+| Postgres `<major>` | `127.0.0.1:54<major>` (5415 to 5419), user `postgres`, password `postgres` |
 | Exporter | http://127.0.0.1:9187/metrics |
 | Prometheus | http://127.0.0.1:9090 |
 | Grafana | http://127.0.0.1:3000 (admin / admin) |

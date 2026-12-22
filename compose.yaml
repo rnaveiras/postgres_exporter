@@ -28,20 +28,9 @@ x-network: &network
     - postgres_exporter
 
 services:
-  postgres14:
-    <<: *postgres
-    image: postgres:14.24@sha256:816cf7d06ec33116c8f54cf14197085be89f25291686229485ee7d53a785b901
-    ports:
-      - "5414:5432"
-    volumes:
-      - postgres_data_14:/var/lib/postgresql/data
-      - ./docker/postgresql.conf:/etc/postgresql/postgresql.conf
-    profiles:
-      - postgres14
-
   postgres15:
     <<: *postgres
-    image: postgres:15.19@sha256:dfbbb0ad8cab91d41e99123664e37a9b25d0413426d4fb3154e4d668e5d35246
+    image: postgres:15.20@sha256:dc4093953f104054d485ef4829eb20b7e72d7aec8851de75408333d4002f9dcd
     ports:
       - "5415:5432"
     volumes:
@@ -52,7 +41,7 @@ services:
 
   postgres16:
     <<: *postgres
-    image: postgres:16.15@sha256:a3b7f434b2dc57ce85a67e171163eb8ab1a1ebcb39d27484661f26b1dfbe30d6
+    image: postgres:16.16@sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea
     ports:
       - "5416:5432"
     volumes:
@@ -63,7 +52,7 @@ services:
 
   postgres17:
     <<: *postgres
-    image: postgres:17.11@sha256:f4c66b820c6f974249089d3d16d86a3698eae11e8746eb6644b2271031e91232
+    image: postgres:17.12@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a
     ports:
       - "5417:5432"
     volumes:
@@ -76,7 +65,7 @@ services:
   # mounts one level up; mounting at .../data makes the entrypoint refuse to start.
   postgres18:
     <<: *postgres
-    image: postgres:18.4@sha256:3a82e1f56c8f0f5616a11103ac3d47e632c3938698946a7ad26da0df1334744a
+    image: postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
     ports:
       - "5418:5432"
     volumes:
@@ -85,10 +74,9 @@ services:
     profiles:
       - postgres18
 
-  # No digest pin until GA: Renovate ignores prerelease tags, so bump by hand.
   postgres19:
     <<: *postgres
-    image: postgres:19beta4
+    image: postgres:19.0@sha256:f8f9045d6c44914ba11f543c384de341695e210d2af440c6b82a409de20a80c6
     ports:
       - "5419:5432"
     volumes:
@@ -153,7 +141,6 @@ services:
 volumes:
   prometheus_data:
   grafana_data:
-  postgres_data_14:
   postgres_data_15:
   postgres_data_16:
   postgres_data_17:

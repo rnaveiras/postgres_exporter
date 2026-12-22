@@ -6,7 +6,6 @@
 # TYPE postgres_exporter_unsupported_version gauge
 # TYPE postgres_exporter_untested_version gauge
 # TYPE postgres_info gauge
-# TYPE postgres_is_in_backup gauge
 # TYPE postgres_is_in_recovery gauge
 # TYPE postgres_locks_table gauge
 # TYPE postgres_start_time_seconds gauge
@@ -19,15 +18,18 @@
 # TYPE postgres_stat_archiver_archived_total counter
 # TYPE postgres_stat_archiver_failed_total counter
 # TYPE postgres_stat_bgwriter_buffers_alloc_total counter
-# TYPE postgres_stat_bgwriter_buffers_backend_fsync_total counter
-# TYPE postgres_stat_bgwriter_buffers_backend_total counter
-# TYPE postgres_stat_bgwriter_buffers_checkpoint_total counter
 # TYPE postgres_stat_bgwriter_buffers_clean_total counter
-# TYPE postgres_stat_bgwriter_checkpoint_sync_time_seconds_total counter
-# TYPE postgres_stat_bgwriter_checkpoint_write_time_seconds_total counter
-# TYPE postgres_stat_bgwriter_checkpoints_req_total counter
-# TYPE postgres_stat_bgwriter_checkpoints_timed_total counter
 # TYPE postgres_stat_bgwriter_maxwritten_clean_total counter
+# TYPE postgres_stat_checkpointer_buffers_written_total counter
+# TYPE postgres_stat_checkpointer_num_done_total counter
+# TYPE postgres_stat_checkpointer_num_requested_total counter
+# TYPE postgres_stat_checkpointer_num_timed_total counter
+# TYPE postgres_stat_checkpointer_restartpoints_done_total counter
+# TYPE postgres_stat_checkpointer_restartpoints_req_total counter
+# TYPE postgres_stat_checkpointer_restartpoints_timed_total counter
+# TYPE postgres_stat_checkpointer_slru_written_total counter
+# TYPE postgres_stat_checkpointer_sync_time_seconds_total counter
+# TYPE postgres_stat_checkpointer_write_time_seconds_total counter
 # TYPE postgres_stat_database_blks_hit_total counter
 # TYPE postgres_stat_database_blks_read_total counter
 # TYPE postgres_stat_database_conflicts_total counter
@@ -100,7 +102,6 @@ postgres_exporter_scraper_success{datname,scraper="list_databases"}
 postgres_exporter_unsupported_version{}
 postgres_exporter_untested_version{}
 postgres_info{platform,version,version_num}
-postgres_is_in_backup{}
 postgres_is_in_recovery{}
 postgres_locks_table{datname,granted,locktype,mode}
 postgres_start_time_seconds{}
@@ -119,15 +120,18 @@ postgres_stat_activity_oldest_xact_seconds{}
 postgres_stat_archiver_archived_total{}
 postgres_stat_archiver_failed_total{}
 postgres_stat_bgwriter_buffers_alloc_total{}
-postgres_stat_bgwriter_buffers_backend_fsync_total{}
-postgres_stat_bgwriter_buffers_backend_total{}
-postgres_stat_bgwriter_buffers_checkpoint_total{}
 postgres_stat_bgwriter_buffers_clean_total{}
-postgres_stat_bgwriter_checkpoint_sync_time_seconds_total{}
-postgres_stat_bgwriter_checkpoint_write_time_seconds_total{}
-postgres_stat_bgwriter_checkpoints_req_total{}
-postgres_stat_bgwriter_checkpoints_timed_total{}
 postgres_stat_bgwriter_maxwritten_clean_total{}
+postgres_stat_checkpointer_buffers_written_total{}
+postgres_stat_checkpointer_num_done_total{}
+postgres_stat_checkpointer_num_requested_total{}
+postgres_stat_checkpointer_num_timed_total{}
+postgres_stat_checkpointer_restartpoints_done_total{}
+postgres_stat_checkpointer_restartpoints_req_total{}
+postgres_stat_checkpointer_restartpoints_timed_total{}
+postgres_stat_checkpointer_slru_written_total{}
+postgres_stat_checkpointer_sync_time_seconds_total{}
+postgres_stat_checkpointer_write_time_seconds_total{}
 postgres_stat_database_blks_hit_total{datname}
 postgres_stat_database_blks_read_total{datname}
 postgres_stat_database_conflicts_total{datname}

@@ -53,7 +53,7 @@ func TestInfo(t *testing.T) {
 		"version_num": pgNum,
 		"platform":    string(collector.PlatformCommunity),
 	}), 0)
-	// the experimental CI job runs a major newer than the newest tested one.
+	// the tests can also run against a major outside the supported range.
 	unsupported, untested := 0.0, 0.0
 	if pgMajor < collector.MinSupportedVersion {
 		unsupported = 1
@@ -70,7 +70,6 @@ func TestVersionGatedMetrics(t *testing.T) {
 	db := newDB(t)
 	f := scrape(t, db, defaultOpts)
 
-	assert.Equal(t, pgMajor < 15, f.has("postgres_is_in_backup"), "postgres_is_in_backup")
 	assert.True(t, f.has("postgres_start_time_seconds"))
 
 	assert.Equal(t, pgMajor < 17, f.has("postgres_stat_bgwriter_checkpoints_timed_total"), "bgwriter checkpoint columns")
@@ -182,7 +181,9 @@ func TestVacuumProgress(t *testing.T) {
 		if _, err := canceller.Exec(context.WithoutCancel(t.Context()), `SELECT pg_cancel_backend($1)`, pid); err != nil {
 			t.Logf("cancel vacuum: %v", err)
 		}
-		<-done
+		if err := <-done; err != nil {
+			t.Logf("vacuum: %v", err) // expected: it was canceled above
+		}
 	})
 
 	want := map[string]string{"datname": db, "schemaname": "public", "relname": "app_events"}
@@ -270,14 +271,12 @@ func TestAllQueriesPrepare(t *testing.T) {
 	require.Positive(t, prepared)
 }
 
-// flushStats makes this session's statistics visible now on PG15+; PG14 flushes on its own schedule.
+// flushStats makes this session's statistics visible now.
 func flushStats(t *testing.T, conn *pgx.Conn) {
 	t.Helper()
 
-	if pgMajor >= 15 {
-		_, err := conn.Exec(t.Context(), `SELECT pg_stat_force_next_flush()`)
-		require.NoError(t, err)
-		_, err = conn.Exec(t.Context(), `SELECT 1`)
-		require.NoError(t, err)
-	}
+	_, err := conn.Exec(t.Context(), `SELECT pg_stat_force_next_flush()`)
+	require.NoError(t, err)
+	_, err = conn.Exec(t.Context(), `SELECT 1`)
+	require.NoError(t, err)
 }

@@ -95,7 +95,7 @@ go test -count=1 -run TestGolden ./... -update
 [tasks."test:matrix"]
 description = "Integration tests against every supported major, sequentially"
 run = """
-for v in 14 15 16 17 18; do
+for v in 15 16 17 18 19; do
   echo ">> PG${v}"
   POSTGRES_MAJOR=$v mise run test:integration || exit 1
 done
@@ -120,7 +120,7 @@ docker build -t "${DOCKER_IMAGE_NAME:-postgres-exporter}:${DOCKER_IMAGE_TAG:-$(g
 
 # ---- Local stack (pitchfork) -----------------------------------------------------------------------
 
-# PGEXP_PG picks the Postgres the exporter scrapes: 14..18 or 19beta (default 18). It is read from the
+# PGEXP_PG picks the Postgres the exporter scrapes: 15..19 (default 18). It is read from the
 # shell rather than [env] so `PGEXP_PG=16 mise run stack:up` works without editing a file.
 [tasks."stack:up"]
 description = "Start Postgres (PGEXP_PG, default 18), seed, exporter, Prometheus and Grafana under pitchfork"
@@ -131,9 +131,5 @@ description = "Stop every pitchfork daemon of this project"
 run = "pitchfork stop --group all"
 
 [tasks."stack:matrix"]
-description = "Start Postgres 14-18 side by side on ports 5414-5418"
+description = "Start Postgres 15-19 side by side on ports 5415-5419"
 run = "pitchfork start --group matrix"
-
-[tasks."stack:beta"]
-description = "Start the Postgres 19 beta on port 5419"
-run = "pitchfork start --group beta"

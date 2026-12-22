@@ -26,10 +26,9 @@ Prometheus exporter for PostgreSQL server metrics.
 | postgres_disk_usage_table_bytes | Bytes used on disk to store this table | datname, schemaname, tablename |  |
 | postgres_exporter_scraper_duration_seconds | Duration of a scrapers scrape. | datname, scraper |  |
 | postgres_exporter_scraper_success | Whether a scraper succeeded. | datname, scraper |  |
-| postgres_exporter_unsupported_version | 1 when the Postgres major is older than the oldest supported major (14). |  |  |
-| postgres_exporter_untested_version | 1 when the Postgres major is newer than the newest tested major (18). |  |  |
+| postgres_exporter_unsupported_version | 1 when the Postgres major is older than the oldest supported major (15). |  |  |
+| postgres_exporter_untested_version | 1 when the Postgres major is newer than the newest tested major (19). |  |  |
 | postgres_info | Postgres server information: server_version, server_version_num and the detected platform. | platform, version, version_num |  |
-| postgres_is_in_backup | True if an on-line exclusive backup is still in progress. |  | PostgreSQL 14 |
 | postgres_is_in_recovery | Postgres pg_is_in_recovery() True if recovery is still in progress. |  |  |
 | postgres_locks_table | Number of locks by datname, locktype, mode and granted | datname, granted, locktype, mode |  |
 | postgres_start_time_seconds | Postgres start time, in seconds since the unix epoch. |  |  |
@@ -121,7 +120,7 @@ Prometheus exporter for PostgreSQL server metrics.
 | postgres_stat_vacuum_progress_running | VACUUM is running | datname, schemaname, relname | while a VACUUM runs |
 | postgres_up | Whether the Postgres server is up. |  |  |
 
-PostgreSQL 14 to 18 are supported. The Availability column lists metrics that depend on the Postgres major or on
+PostgreSQL 15 to 19 are supported. The Availability column lists metrics that depend on the Postgres major or on
 server activity. Older servers are scraped on a best-effort basis and reported by `postgres_exporter_unsupported_version`.
 
 ### Run
