@@ -1,6 +1,6 @@
 module github.com/rnaveiras/postgres_exporter/integration
 
-go 1.27.1
+go 1.27.5
 
 require (
 	github.com/jackc/pgx/v5 v5.11.0
