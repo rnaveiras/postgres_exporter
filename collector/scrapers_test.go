@@ -12,36 +12,30 @@ import (
 
 var errMock = errors.New("mock row error")
 
-// pg_is_in_backup() does not exist on PostgreSQL 15+, so it must not be called there.
-func TestInfoSkipsIsInBackupFrom15(t *testing.T) {
+// pg_is_in_backup() does not exist on any supported major, so best-effort servers do not report it either.
+func TestCollector_infoScraper_Scrape_omitsIsInBackup(t *testing.T) {
 	t.Parallel()
 
-	now := time.Unix(1_700_000_000, 0)
-	mock := newMock(t)
-	mock.ExpectQuery(isInRecoveryQuery).WillReturnRows(pgxmock.NewRows([]string{"r"}).AddRow(int64(0)))
-	mock.ExpectQuery(startTimeQuery).WillReturnRows(pgxmock.NewRows([]string{"s"}).AddRow(now))
-	mock.ExpectQuery(configLoadTimeQuery).WillReturnRows(pgxmock.NewRows([]string{"c"}).AddRow(now))
+	tests := map[string]string{
+		"best-effort server that still has the function": "140025",
+		"oldest supported major":                         "150020",
+	}
+	for name, num := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
 
-	got, err := runScrape(t, NewInfoScraper(), mock, mustVersion(t, "150019"))
-	require.NoError(t, err)
-	assert.NotContains(t, got, "postgres_is_in_backup")
-	assert.Contains(t, got, "postgres_start_time_seconds")
-}
+			now := time.Unix(1_700_000_000, 0)
+			mock := newMock(t)
+			mock.ExpectQuery(isInRecoveryQuery).WillReturnRows(pgxmock.NewRows([]string{"r"}).AddRow(int64(0)))
+			mock.ExpectQuery(startTimeQuery).WillReturnRows(pgxmock.NewRows([]string{"s"}).AddRow(now))
+			mock.ExpectQuery(configLoadTimeQuery).WillReturnRows(pgxmock.NewRows([]string{"c"}).AddRow(now))
 
-func TestInfoReportsIsInBackupOn14(t *testing.T) {
-	t.Parallel()
-
-	now := time.Unix(1_700_000_000, 0)
-	mock := newMock(t)
-	mock.ExpectQuery(isInRecoveryQuery).WillReturnRows(pgxmock.NewRows([]string{"r"}).AddRow(int64(0)))
-	mock.ExpectQuery(isInBackupQuery).WillReturnRows(pgxmock.NewRows([]string{"b"}).AddRow(int64(1)))
-	mock.ExpectQuery(startTimeQuery).WillReturnRows(pgxmock.NewRows([]string{"s"}).AddRow(now))
-	mock.ExpectQuery(configLoadTimeQuery).WillReturnRows(pgxmock.NewRows([]string{"c"}).AddRow(now))
-
-	got, err := runScrape(t, NewInfoScraper(), mock, mustVersion(t, "140024"))
-	require.NoError(t, err)
-	require.Len(t, got["postgres_is_in_backup"], 1)
-	assert.InDelta(t, 1.0, got["postgres_is_in_backup"][0].value, 0)
+			got, err := runScrape(t, NewInfoScraper(), mock, mustVersion(t, num))
+			require.NoError(t, err)
+			assert.NotContains(t, got, "postgres_is_in_backup")
+			assert.Contains(t, got, "postgres_start_time_seconds")
+		})
+	}
 }
 
 // On PostgreSQL 17+ pg_stat_bgwriter only has the background writer columns.

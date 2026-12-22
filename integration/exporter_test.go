@@ -70,7 +70,6 @@ func TestVersionGatedMetrics(t *testing.T) {
 	db := newDB(t)
 	f := scrape(t, db, defaultOpts)
 
-	assert.Equal(t, pgMajor < 15, f.has("postgres_is_in_backup"), "postgres_is_in_backup")
 	assert.True(t, f.has("postgres_start_time_seconds"))
 
 	assert.Equal(t, pgMajor < 17, f.has("postgres_stat_bgwriter_checkpoints_timed_total"), "bgwriter checkpoint columns")
@@ -272,14 +271,12 @@ func TestAllQueriesPrepare(t *testing.T) {
 	require.Positive(t, prepared)
 }
 
-// flushStats makes this session's statistics visible now on PG15+; PG14 flushes on its own schedule.
+// flushStats makes this session's statistics visible now.
 func flushStats(t *testing.T, conn *pgx.Conn) {
 	t.Helper()
 
-	if pgMajor >= 15 {
-		_, err := conn.Exec(t.Context(), `SELECT pg_stat_force_next_flush()`)
-		require.NoError(t, err)
-		_, err = conn.Exec(t.Context(), `SELECT 1`)
-		require.NoError(t, err)
-	}
+	_, err := conn.Exec(t.Context(), `SELECT pg_stat_force_next_flush()`)
+	require.NoError(t, err)
+	_, err = conn.Exec(t.Context(), `SELECT 1`)
+	require.NoError(t, err)
 }

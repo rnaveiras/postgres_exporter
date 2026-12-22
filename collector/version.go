@@ -12,7 +12,7 @@ import (
 const (
 	// MinSupportedVersion is the oldest Postgres major the exporter is tested against. Older servers are
 	// scraped on a best-effort basis and reported by postgres_exporter_unsupported_version.
-	MinSupportedVersion = 14
+	MinSupportedVersion = 15
 	// MaxTestedVersion is the newest Postgres major the exporter is tested against. Newer servers use the
 	// newest query variants and are reported by postgres_exporter_untested_version.
 	MaxTestedVersion = 19

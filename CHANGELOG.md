@@ -1,6 +1,6 @@
 ## unreleased
 
-PostgreSQL 14 to 19 are supported. Every collector now works on PostgreSQL 15, 16, 17, 18 and 19.
+PostgreSQL 15 to 19 are supported, and every collector now works on all of them.
 
 * [CHANGE] `postgres_stat_vacuum_progress_*` lose the `pid` and `query_start` labels; series are identified by
   `datname`, `schemaname` and `relname`. Remove `pid`/`query_start` from selectors and `by (...)` clauses.
@@ -11,7 +11,7 @@ PostgreSQL 14 to 19 are supported. Every collector now works on PostgreSQL 15, 1
   Checkpoint metrics come from the new `postgres_stat_checkpointer_*`, e.g.
   `rate(postgres_stat_bgwriter_checkpoints_timed_total[5m])` becomes
   `rate(postgres_stat_checkpointer_num_timed_total[5m])`.
-* [CHANGE] `postgres_is_in_backup` is not emitted on PostgreSQL 15+, where `pg_is_in_backup()` no longer exists.
+* [CHANGE] `postgres_is_in_backup` is removed: `pg_is_in_backup()` does not exist on any supported PostgreSQL version.
 * [CHANGE] `postgres_stat_user_tables_n_tup_hot_upd` is deprecated in favour of
   `postgres_stat_user_tables_n_tup_hot_upd_total`. Both are emitted while `--compat.legacy-names` is on (the
   default); the old name will be removed.
@@ -20,7 +20,7 @@ PostgreSQL 14 to 19 are supported. Every collector now works on PostgreSQL 15, 1
 * [CHANGE] `--web.enabled-pprof` is deprecated in favour of `--web.enable-pprof`. The old name still works and logs a
   warning at startup.
 * [CHANGE] The unauthenticated `/admin/loglevel` endpoint is removed. Set the level with `--log.level`.
-* [CHANGE] PostgreSQL 9.x and 10–13 code paths are removed. PostgreSQL 13 and older are scraped on a best-effort basis
+* [CHANGE] PostgreSQL 9.x and 10–14 code paths are removed. PostgreSQL 14 and older are scraped on a best-effort basis
   and log a warning.
 * [FEATURE] `postgres_stat_checkpointer_*` collector for PostgreSQL 17+, with `num_done` and `slru_written` on 18+.
 * [FEATURE] `--compat.legacy-names` flag (default `true`) to keep emitting deprecated metric names.

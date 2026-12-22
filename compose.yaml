@@ -28,17 +28,6 @@ x-network: &network
     - postgres_exporter
 
 services:
-  postgres14:
-    <<: *postgres
-    image: postgres:14.25@sha256:c0e9c0e9bac7e4c1834b698217a03ee5c708de30d313c84a506972de0e24b059
-    ports:
-      - "5414:5432"
-    volumes:
-      - postgres_data_14:/var/lib/postgresql/data
-      - ./docker/postgresql.conf:/etc/postgresql/postgresql.conf
-    profiles:
-      - postgres14
-
   postgres15:
     <<: *postgres
     image: postgres:15.20@sha256:dc4093953f104054d485ef4829eb20b7e72d7aec8851de75408333d4002f9dcd
@@ -152,7 +141,6 @@ services:
 volumes:
   prometheus_data:
   grafana_data:
-  postgres_data_14:
   postgres_data_15:
   postgres_data_16:
   postgres_data_17:

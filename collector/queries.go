@@ -32,7 +32,6 @@ func AllQueries() []Query {
 		{Name: "list_databases", SQL: listDatnameQuery},
 		{Name: "current_database", SQL: currentDatabaseQuery},
 		{Name: "info_is_in_recovery", SQL: isInRecoveryQuery},
-		{Name: "info_is_in_backup", SQL: isInBackupQuery, MaxMajor: isInBackupRemovedVersion},
 		{Name: "info_start_time", SQL: startTimeQuery},
 		{Name: "info_config_load_time", SQL: configLoadTimeQuery},
 		{Name: "locks", SQL: locksQuery},
