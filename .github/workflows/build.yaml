@@ -23,6 +23,9 @@ env:
   GOWORK: "off"
   # Install npm-backend tools (renovate) with aube, which enforces supply-chain trust policies.
   MISE_NPM_PACKAGE_MANAGER: aube
+  # `mise run` would otherwise install every tool in mise.toml, after the action has saved its cache.
+  # Each job lists what it needs in install_args.
+  MISE_TASK_RUN_AUTO_INSTALL: "false"
 
 jobs:
   linters:
