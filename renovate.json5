@@ -139,6 +139,9 @@
       "matchPackageNames": [
         "go.opentelemetry.io/**"
       ],
+      "matchJsonata": [
+        "isVulnerabilityAlert = true"
+      ],
       "commitMessageTopic": "OpenTelemetry Go modules"
     },
     // Upstream rebuilds every supported postgres major at once, so digest-only
