@@ -57,6 +57,12 @@
       "token": "{{ secrets.PGFRESH_TOKEN }}"
     }
   ],
+  // The OpenTelemetry Go modules are released together. Renovate resets
+  // groupName on security updates, but updates with the same branch still share
+  // a PR. The else branch is Renovate's default topic.
+  "vulnerabilityAlerts": {
+    "branchTopic": "{{#if (containsString depName 'go.opentelemetry.io/')}}opentelemetry-go{{else}}{{{datasource}}}-{{{depNameSanitized}}}{{/if}}-vulnerability"
+  },
   "schedule": [
     "before 9am on Saturday"
   ],
@@ -123,6 +129,20 @@
         "quay.io/prometheus/prometheus"
       ],
       "groupName": "prometheus"
+    },
+    // Title for the security PR that vulnerabilityAlerts.branchTopic groups,
+    // which would otherwise name only its first module.
+    {
+      "matchDatasources": [
+        "go"
+      ],
+      "matchPackageNames": [
+        "go.opentelemetry.io/**"
+      ],
+      "matchJsonata": [
+        "isVulnerabilityAlert = true"
+      ],
+      "commitMessageTopic": "OpenTelemetry Go modules"
     },
     // Upstream rebuilds every supported postgres major at once, so digest-only
     // bumps arrive as one PR per major. Group them into a single PR. Scoped to
