@@ -83,11 +83,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        postgres: ["14", "15", "16", "17", "18"]
-        include:
-          - postgres: "19beta4"
-            experimental: true
-    continue-on-error: ${{ matrix.experimental == true }}
+        postgres: ["14", "15", "16", "17", "18", "19"]
     env:
       POSTGRES_IMAGE: postgres:${{ matrix.postgres }}-alpine
       PGFRESH_ID: postgres_exporter-pg${{ matrix.postgres }}

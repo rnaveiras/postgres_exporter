@@ -208,7 +208,6 @@
       "matchCurrentVersion": "/^18\\./",
       "allowedVersions": "/^18\\./"
     },
-    // Takes effect once 19 is GA and the compose tag becomes 19.x.
     {
       "matchManagers": [
         "docker-compose"

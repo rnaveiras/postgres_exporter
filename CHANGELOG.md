@@ -1,6 +1,6 @@
 ## unreleased
 
-PostgreSQL 14 to 18 are supported. Every collector now works on PostgreSQL 15, 16, 17 and 18.
+PostgreSQL 14 to 19 are supported. Every collector now works on PostgreSQL 15, 16, 17, 18 and 19.
 
 * [CHANGE] `postgres_stat_vacuum_progress_*` lose the `pid` and `query_start` labels; series are identified by
   `datname`, `schemaname` and `relname`. Remove `pid`/`query_start` from selectors and `by (...)` clauses.

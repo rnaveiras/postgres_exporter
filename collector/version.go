@@ -15,7 +15,7 @@ const (
 	MinSupportedVersion = 14
 	// MaxTestedVersion is the newest Postgres major the exporter is tested against. Newer servers use the
 	// newest query variants and are reported by postgres_exporter_untested_version.
-	MaxTestedVersion = 18
+	MaxTestedVersion = 19
 
 	versionNumDivisor = 10000
 

@@ -41,7 +41,7 @@ func TestMain(m *testing.M) {
 	teardown, err := setup(context.Background())
 	if err != nil {
 		logger.Error("integration setup failed", "error", err)
-		os.Exit(1) //nolint:revive // setup failed before m.Run; exit non-zero rather than report zero tests
+		os.Exit(1) // setup failed before m.Run; exit non-zero rather than report zero tests
 	}
 	defer teardown()
 
