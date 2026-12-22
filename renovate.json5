@@ -1,232 +1,201 @@
 {
-  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "github>rnaveiras/.github:renovate.json5",
-    "config:best-practices",
-    ":semanticCommits",
-    // Picks up `# renovate:` annotations in .github/workflows/*.yaml.
-    "customManagers:githubActionsVersions"
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+  extends: [
+    'github>rnaveiras/.github:renovate.json5',
+    'config:best-practices',
+    ':semanticCommits',
+    'customManagers:githubActionsVersions',
   ],
-  "customManagers": [
-    // promu builds release binaries with the Go version in .promu.yml, which
-    // no built-in manager reads.
+  customManagers: [
     {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/^\\.promu\\.yml$/"
+      customType: 'regex',
+      managerFilePatterns: [
+        '/^\\.promu\\.yml$/',
       ],
-      "matchStrings": [
-        "go:\\s+version:\\s+(?<currentValue>\\S+)"
+      matchStrings: [
+        'go:\\s+version:\\s+(?<currentValue>\\S+)',
       ],
-      "depNameTemplate": "go",
-      "datasourceTemplate": "golang-version"
+      depNameTemplate: 'go',
+      datasourceTemplate: 'golang-version',
     },
-    // hk.pkl amends a versioned package URL that no built-in manager reads.
-    // The hk binary itself is pinned in mise.toml; bump both together.
     {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/^hk\\.pkl$/"
+      customType: 'regex',
+      managerFilePatterns: [
+        '/^hk\\.pkl$/',
       ],
-      "matchStrings": [
-        "hk/releases/download/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/hk@\\d+\\.\\d+\\.\\d+"
+      matchStrings: [
+        'hk/releases/download/v(?<currentValue>\\d+\\.\\d+\\.\\d+)/hk@\\d+\\.\\d+\\.\\d+',
       ],
-      "depNameTemplate": "jdx/hk",
-      "datasourceTemplate": "github-releases",
-      "extractVersionTemplate": "^v(?<version>.*)$",
-      "autoReplaceStringTemplate": "hk/releases/download/v{{{newValue}}}/hk@{{{newValue}}}"
+      depNameTemplate: 'jdx/hk',
+      datasourceTemplate: 'github-releases',
+      extractVersionTemplate: '^v(?<version>.*)$',
+      autoReplaceStringTemplate: 'hk/releases/download/v{{{newValue}}}/hk@{{{newValue}}}',
     },
-    // pitchfork.toml runs the local stack with the same Prometheus and Grafana
-    // images as compose.yaml.
     {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/^pitchfork\\.toml$/"
+      customType: 'regex',
+      managerFilePatterns: [
+        '/^pitchfork\\.toml$/',
       ],
-      "matchStrings": [
-        "(?<depName>quay\\.io/prometheus/prometheus|grafana/grafana):(?<currentValue>v?\\d+\\.\\d+\\.\\d+)"
+      matchStrings: [
+        '(?<depName>quay\\.io/prometheus/prometheus|grafana/grafana):(?<currentValue>v?\\d+\\.\\d+\\.\\d+)',
       ],
-      "datasourceTemplate": "docker"
-    }
+      datasourceTemplate: 'docker',
+    },
   ],
-  // pgfresh is a private module used by the integration tests. PGFRESH_TOKEN is
-  // a fine-grained read-only token for that one repository.
-  "hostRules": [
+  hostRules: [
     {
-      "matchHost": "https://github.com/rnaveiras/pgfresh",
-      "token": "{{ secrets.PGFRESH_TOKEN }}"
-    }
+      matchHost: 'https://github.com/rnaveiras/pgfresh',
+      token: '{{ secrets.PGFRESH_TOKEN }}',
+    },
   ],
-  // The OpenTelemetry Go modules are released together. Renovate resets
-  // groupName on security updates, but updates with the same branch still share
-  // a PR. The else branch is Renovate's default topic.
-  "vulnerabilityAlerts": {
-    "branchTopic": "{{#if (containsString depName 'go.opentelemetry.io/')}}opentelemetry-go{{else}}{{{datasource}}}-{{{depNameSanitized}}}{{/if}}-vulnerability"
+  vulnerabilityAlerts: {
+    branchTopic: "{{#if (containsString depName 'go.opentelemetry.io/')}}opentelemetry-go{{else}}{{{datasource}}}-{{{depNameSanitized}}}{{/if}}-vulnerability",
   },
-  "schedule": [
-    "before 9am on Saturday"
+  schedule: [
+    'before 9am on Saturday',
   ],
-  "postUpdateOptions": [
-    "gomodTidy"
+  postUpdateOptions: [
+    'gomodTidy',
   ],
-  "reviewers": [
-    "rnaveiras"
+  reviewers: [
+    'rnaveiras',
   ],
-  "timezone": "Europe/London",
-  "prHourlyLimit": 5,
-  "prConcurrentLimit": 10,
-  "dependencyDashboard": true,
-  // compose.yaml runs one postgres service per supported major as a test
-  // matrix, so no service may cross majors: an unpinned 15 would follow
-  // upstream to 19 and silently drop 15 from coverage. One rule per major is
-  // needed because each pairs matchCurrentVersion (which service it applies
-  // to) with a matching allowedVersions (the ceiling for that service) — a
-  // single combined rule could not vary the ceiling per service. Adding a
-  // major to compose.yaml means adding a rule here too.
-  "packageRules": [
-    // The Go toolchain is pinned in mise.toml, go.mod, the build workflow,
-    // .promu.yml and the Dockerfile builder image. Bump them together so
-    // local, CI and release builds never drift apart.
+  timezone: 'Europe/London',
+  prHourlyLimit: 5,
+  prConcurrentLimit: 10,
+  dependencyDashboard: {
+    enabled: true,
+  },
+  packageRules: [
     {
-      "matchDepNames": [
-        "go",
-        "golang"
+      matchDepNames: [
+        'go',
+        'golang',
       ],
-      "groupName": "go"
-    },
-    // The go.mod directive is a minimum version, so the default range
-    // strategy would leave it behind; bump it with the rest of the group.
-    {
-      "matchManagers": [
-        "gomod"
-      ],
-      "matchDepTypes": [
-        "golang"
-      ],
-      "rangeStrategy": "bump"
-    },
-    // golangci-lint is pinned in mise.toml.
-    {
-      "matchDepNames": [
-        "golangci-lint",
-        "golangci/golangci-lint"
-      ],
-      "groupName": "golangci-lint"
-    },
-    // hk is pinned in mise.toml and in the hk.pkl package URL.
-    {
-      "matchDepNames": [
-        "hk",
-        "jdx/hk"
-      ],
-      "groupName": "hk"
-    },
-    // Prometheus is pinned in mise.toml (promtool), compose.yaml and pitchfork.toml.
-    {
-      "matchDepNames": [
-        "aqua:prometheus/prometheus",
-        "prometheus/prometheus",
-        "quay.io/prometheus/prometheus"
-      ],
-      "groupName": "prometheus"
-    },
-    // Title for the security PR that vulnerabilityAlerts.branchTopic groups,
-    // which would otherwise name only its first module.
-    {
-      "matchDatasources": [
-        "go"
-      ],
-      "matchPackageNames": [
-        "go.opentelemetry.io/**"
-      ],
-      "matchJsonata": [
-        "isVulnerabilityAlert = true"
-      ],
-      "commitMessageTopic": "OpenTelemetry Go modules"
-    },
-    // Upstream rebuilds every supported postgres major at once, so digest-only
-    // bumps arrive as one PR per major. Group them into a single PR. Scoped to
-    // digests so tag bumps stay one-per-major: those change the tested server
-    // version and each needs its own compatibility check.
-    {
-      "matchManagers": [
-        "docker-compose"
-      ],
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "postgres"
-      ],
-      "matchUpdateTypes": [
-        "digest"
-      ],
-      "groupName": "postgres docker digests"
+      groupName: 'go',
     },
     {
-      "matchManagers": [
-        "docker-compose"
+      matchManagers: [
+        'gomod',
       ],
-      "matchDatasources": [
-        "docker"
+      matchDepTypes: [
+        'golang',
       ],
-      "matchPackageNames": [
-        "postgres"
-      ],
-      "matchCurrentVersion": "/^15\\./",
-      "allowedVersions": "/^15\\./"
+      rangeStrategy: 'bump',
     },
     {
-      "matchManagers": [
-        "docker-compose"
+      matchDepNames: [
+        'golangci-lint',
+        'golangci/golangci-lint',
       ],
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "postgres"
-      ],
-      "matchCurrentVersion": "/^16\\./",
-      "allowedVersions": "/^16\\./"
+      groupName: 'golangci-lint',
     },
     {
-      "matchManagers": [
-        "docker-compose"
+      matchDepNames: [
+        'hk',
+        'jdx/hk',
       ],
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "postgres"
-      ],
-      "matchCurrentVersion": "/^17\\./",
-      "allowedVersions": "/^17\\./"
+      groupName: 'hk',
     },
     {
-      "matchManagers": [
-        "docker-compose"
+      matchDepNames: [
+        'aqua:prometheus/prometheus',
+        'prometheus/prometheus',
+        'quay.io/prometheus/prometheus',
       ],
-      "matchDatasources": [
-        "docker"
-      ],
-      "matchPackageNames": [
-        "postgres"
-      ],
-      "matchCurrentVersion": "/^18\\./",
-      "allowedVersions": "/^18\\./"
+      groupName: 'prometheus',
     },
     {
-      "matchManagers": [
-        "docker-compose"
+      matchDatasources: [
+        'go',
       ],
-      "matchDatasources": [
-        "docker"
+      matchPackageNames: [
+        'go.opentelemetry.io/**',
       ],
-      "matchPackageNames": [
-        "postgres"
+      matchJsonata: [
+        'isVulnerabilityAlert = true',
       ],
-      "matchCurrentVersion": "/^19\\./",
-      "allowedVersions": "/^19\\./"
-    }
-  ]
+      commitMessageTopic: 'OpenTelemetry Go modules',
+    },
+    {
+      matchManagers: [
+        'docker-compose',
+      ],
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'postgres',
+      ],
+      matchUpdateTypes: [
+        'digest',
+      ],
+      groupName: 'postgres docker digests',
+    },
+    {
+      matchManagers: [
+        'docker-compose',
+      ],
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'postgres',
+      ],
+      matchCurrentVersion: '/^15\\./',
+      allowedVersions: '/^15\\./',
+    },
+    {
+      matchManagers: [
+        'docker-compose',
+      ],
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'postgres',
+      ],
+      matchCurrentVersion: '/^16\\./',
+      allowedVersions: '/^16\\./',
+    },
+    {
+      matchManagers: [
+        'docker-compose',
+      ],
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'postgres',
+      ],
+      matchCurrentVersion: '/^17\\./',
+      allowedVersions: '/^17\\./',
+    },
+    {
+      matchManagers: [
+        'docker-compose',
+      ],
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'postgres',
+      ],
+      matchCurrentVersion: '/^18\\./',
+      allowedVersions: '/^18\\./',
+    },
+    {
+      matchManagers: [
+        'docker-compose',
+      ],
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'postgres',
+      ],
+      matchCurrentVersion: '/^19\\./',
+      allowedVersions: '/^19\\./',
+    },
+  ],
 }
