@@ -50,8 +50,13 @@
     }
   ],
   // pgfresh is a private module used by the integration tests. PGFRESH_TOKEN is
-  // a fine-grained read-only token for that one repository.
+  // a fine-grained read-only token for that one repository. Go downloads the
+  // module from github.com, and Renovate finds new commits through the API.
   "hostRules": [
+    {
+      "matchHost": "https://api.github.com/repos/rnaveiras/pgfresh",
+      "token": "{{ secrets.PGFRESH_TOKEN }}"
+    },
     {
       "matchHost": "https://github.com/rnaveiras/pgfresh",
       "token": "{{ secrets.PGFRESH_TOKEN }}"
@@ -105,6 +110,18 @@
         "github.com/rnaveiras/postgres_exporter"
       ],
       "enabled": false
+    },
+    // pgxconn and the pgfresh replace in integration/go.mod must stay on the
+    // same commit.
+    {
+      "matchDatasources": [
+        "go"
+      ],
+      "matchPackageNames": [
+        "github.com/rnaveiras/pgfresh",
+        "github.com/rnaveiras/pgfresh/pgxconn"
+      ],
+      "groupName": "pgfresh"
     },
     // golangci-lint is pinned in mise.toml.
     {
