@@ -10,7 +10,8 @@ PGPASSWORD = "postgres"
 # ---- PG15 ----------------------------------------------------------------------------------------
 
 [daemons.pg15]
-run = "exec docker run --rm --name pgexp-pg15 -p 5415:5432 -e POSTGRES_PASSWORD=$PGPASSWORD -v $PWD/docker/postgresql.conf:/etc/postgresql/postgresql.conf:ro postgres:15-alpine postgres -c config_file=/etc/postgresql/postgresql.conf -c shared_preload_libraries=pg_stat_statements"
+run = "exec docker run --rm --name pgexp-pg15 -p 5415:5432 -e POSTGRES_PASSWORD=$PGPASSWORD -v $PWD/docker/postgresql.conf:/etc/postgresql/postgresql.conf:ro $POSTGRES15_IMAGE postgres -c config_file=/etc/postgresql/postgresql.conf -c shared_preload_libraries=pg_stat_statements"
+mise = true
 ready_cmd = "docker exec pgexp-pg15 pg_isready -h 127.0.0.1 -U postgres"
 stop_signal = { signal = "SIGTERM", timeout = "20s" }
 hooks = { on_exit = "docker rm -f pgexp-pg15 >/dev/null 2>&1 || true" }
@@ -35,7 +36,8 @@ env = { PGHOST = "127.0.0.1", PGPORT = "5415", PGUSER = "postgres_exporter", PGP
 # ---- PG16 ----------------------------------------------------------------------------------------
 
 [daemons.pg16]
-run = "exec docker run --rm --name pgexp-pg16 -p 5416:5432 -e POSTGRES_PASSWORD=$PGPASSWORD -v $PWD/docker/postgresql.conf:/etc/postgresql/postgresql.conf:ro postgres:16-alpine postgres -c config_file=/etc/postgresql/postgresql.conf -c shared_preload_libraries=pg_stat_statements"
+run = "exec docker run --rm --name pgexp-pg16 -p 5416:5432 -e POSTGRES_PASSWORD=$PGPASSWORD -v $PWD/docker/postgresql.conf:/etc/postgresql/postgresql.conf:ro $POSTGRES16_IMAGE postgres -c config_file=/etc/postgresql/postgresql.conf -c shared_preload_libraries=pg_stat_statements"
+mise = true
 ready_cmd = "docker exec pgexp-pg16 pg_isready -h 127.0.0.1 -U postgres"
 stop_signal = { signal = "SIGTERM", timeout = "20s" }
 hooks = { on_exit = "docker rm -f pgexp-pg16 >/dev/null 2>&1 || true" }
@@ -60,7 +62,8 @@ env = { PGHOST = "127.0.0.1", PGPORT = "5416", PGUSER = "postgres_exporter", PGP
 # ---- PG17 ----------------------------------------------------------------------------------------
 
 [daemons.pg17]
-run = "exec docker run --rm --name pgexp-pg17 -p 5417:5432 -e POSTGRES_PASSWORD=$PGPASSWORD -v $PWD/docker/postgresql.conf:/etc/postgresql/postgresql.conf:ro postgres:17-alpine postgres -c config_file=/etc/postgresql/postgresql.conf -c shared_preload_libraries=pg_stat_statements"
+run = "exec docker run --rm --name pgexp-pg17 -p 5417:5432 -e POSTGRES_PASSWORD=$PGPASSWORD -v $PWD/docker/postgresql.conf:/etc/postgresql/postgresql.conf:ro $POSTGRES17_IMAGE postgres -c config_file=/etc/postgresql/postgresql.conf -c shared_preload_libraries=pg_stat_statements"
+mise = true
 ready_cmd = "docker exec pgexp-pg17 pg_isready -h 127.0.0.1 -U postgres"
 stop_signal = { signal = "SIGTERM", timeout = "20s" }
 hooks = { on_exit = "docker rm -f pgexp-pg17 >/dev/null 2>&1 || true" }
@@ -85,7 +88,8 @@ env = { PGHOST = "127.0.0.1", PGPORT = "5417", PGUSER = "postgres_exporter", PGP
 # ---- PG18 ----------------------------------------------------------------------------------------
 
 [daemons.pg18]
-run = "exec docker run --rm --name pgexp-pg18 -p 5418:5432 -e POSTGRES_PASSWORD=$PGPASSWORD -v $PWD/docker/postgresql.conf:/etc/postgresql/postgresql.conf:ro postgres:18-alpine postgres -c config_file=/etc/postgresql/postgresql.conf -c shared_preload_libraries=pg_stat_statements"
+run = "exec docker run --rm --name pgexp-pg18 -p 5418:5432 -e POSTGRES_PASSWORD=$PGPASSWORD -v $PWD/docker/postgresql.conf:/etc/postgresql/postgresql.conf:ro $POSTGRES18_IMAGE postgres -c config_file=/etc/postgresql/postgresql.conf -c shared_preload_libraries=pg_stat_statements"
+mise = true
 ready_cmd = "docker exec pgexp-pg18 pg_isready -h 127.0.0.1 -U postgres"
 stop_signal = { signal = "SIGTERM", timeout = "20s" }
 hooks = { on_exit = "docker rm -f pgexp-pg18 >/dev/null 2>&1 || true" }
@@ -110,7 +114,8 @@ env = { PGHOST = "127.0.0.1", PGPORT = "5418", PGUSER = "postgres_exporter", PGP
 # ---- PG19 ----------------------------------------------------------------------------------------
 
 [daemons.pg19]
-run = "exec docker run --rm --name pgexp-pg19 -p 5419:5432 -e POSTGRES_PASSWORD=$PGPASSWORD -v $PWD/docker/postgresql.conf:/etc/postgresql/postgresql.conf:ro postgres:19-alpine postgres -c config_file=/etc/postgresql/postgresql.conf -c shared_preload_libraries=pg_stat_statements"
+run = "exec docker run --rm --name pgexp-pg19 -p 5419:5432 -e POSTGRES_PASSWORD=$PGPASSWORD -v $PWD/docker/postgresql.conf:/etc/postgresql/postgresql.conf:ro $POSTGRES19_IMAGE postgres -c config_file=/etc/postgresql/postgresql.conf -c shared_preload_libraries=pg_stat_statements"
+mise = true
 ready_cmd = "docker exec pgexp-pg19 pg_isready -h 127.0.0.1 -U postgres"
 stop_signal = { signal = "SIGTERM", timeout = "20s" }
 hooks = { on_exit = "docker rm -f pgexp-pg19 >/dev/null 2>&1 || true" }
@@ -136,13 +141,15 @@ env = { PGHOST = "127.0.0.1", PGPORT = "5419", PGUSER = "postgres_exporter", PGP
 # Host networking: Prometheus scrapes the exporter on 127.0.0.1:9187 whichever major it points at.
 
 [daemons.prometheus]
-run = "exec docker run --rm --name pgexp-prometheus --network host -v $PWD/docker/prometheus.local.yml:/etc/prometheus/prometheus.yml:ro quay.io/prometheus/prometheus:v3.17.0"
+run = "exec docker run --rm --name pgexp-prometheus --network host -v $PWD/docker/prometheus.local.yml:/etc/prometheus/prometheus.yml:ro $PROMETHEUS_IMAGE"
+mise = true
 ready_http = "http://127.0.0.1:9090/-/ready"
 stop_signal = { signal = "SIGTERM", timeout = "10s" }
 hooks = { on_exit = "docker rm -f pgexp-prometheus >/dev/null 2>&1 || true" }
 
 [daemons.grafana]
-run = "exec docker run --rm --name pgexp-grafana --network host -e GF_SECURITY_ADMIN_USER=admin -e GF_SECURITY_ADMIN_PASSWORD=admin -e GF_USERS_ALLOW_SIGN_UP=false -e PROMETHEUS_URL=http://127.0.0.1:9090 -v $PWD/docker/grafana/provisioning:/etc/grafana/provisioning:ro -v $PWD/docker/grafana/dashboards:/etc/grafana/dashboards:ro grafana/grafana:13.4.0"
+run = "exec docker run --rm --name pgexp-grafana --network host -e GF_SECURITY_ADMIN_USER=admin -e GF_SECURITY_ADMIN_PASSWORD=admin -e GF_USERS_ALLOW_SIGN_UP=false -e PROMETHEUS_URL=http://127.0.0.1:9090 -v $PWD/docker/grafana/provisioning:/etc/grafana/provisioning:ro -v $PWD/docker/grafana/dashboards:/etc/grafana/dashboards:ro $GRAFANA_IMAGE"
+mise = true
 depends = ["prometheus"]
 ready_http = "http://127.0.0.1:3000/api/health"
 stop_signal = { signal = "SIGTERM", timeout = "10s" }

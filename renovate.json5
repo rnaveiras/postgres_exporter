@@ -36,15 +36,15 @@
       "extractVersionTemplate": "^v(?<version>.*)$",
       "autoReplaceStringTemplate": "hk/releases/download/v{{{newValue}}}/hk@{{{newValue}}}"
     },
-    // pitchfork.toml runs the local stack with the same Prometheus and Grafana
-    // images as compose.yaml.
+    // compose.yaml and pitchfork.toml read their images from [env] in
+    // mise.toml, which the mise manager does not update.
     {
       "customType": "regex",
       "managerFilePatterns": [
-        "/^pitchfork\\.toml$/"
+        "/^mise\\.toml$/"
       ],
       "matchStrings": [
-        "(?<depName>quay\\.io/prometheus/prometheus|grafana/grafana):(?<currentValue>v?\\d+\\.\\d+\\.\\d+)"
+        "_IMAGE = \"(?<depName>[^:\"]+):(?<currentValue>[^@\"]+)@(?<currentDigest>sha256:[a-f0-9]{64})"
       ],
       "datasourceTemplate": "docker"
     }
@@ -66,13 +66,13 @@
   "reviewers": [
     "rnaveiras"
   ],
-  // compose.yaml runs one postgres service per supported major as a test
-  // matrix, so no service may cross majors: an unpinned 15 would follow
+  // mise.toml pins one postgres image per supported major for the local
+  // stack, so no image may cross majors: an unpinned 15 would follow
   // upstream to 19 and silently drop 15 from coverage. One rule per major is
-  // needed because each pairs matchCurrentVersion (which service it applies
-  // to) with a matching allowedVersions (the ceiling for that service) — a
-  // single combined rule could not vary the ceiling per service. Adding a
-  // major to compose.yaml means adding a rule here too.
+  // needed because each pairs matchCurrentVersion (which image it applies
+  // to) with a matching allowedVersions (the ceiling for that image) — a
+  // single combined rule could not vary the ceiling per image. Adding a
+  // major to mise.toml means adding a rule here too.
   "packageRules": [
     // The Go toolchain is pinned in mise.toml, go.mod, the build workflow,
     // .promu.yml and the Dockerfile builder image. Bump them together so
@@ -111,7 +111,7 @@
       ],
       "groupName": "hk"
     },
-    // Prometheus is pinned in mise.toml (promtool), compose.yaml and pitchfork.toml.
+    // Prometheus is pinned twice in mise.toml: promtool and the local stack image.
     {
       "matchDepNames": [
         "aqua:prometheus/prometheus",
@@ -152,7 +152,7 @@
     // version and each needs its own compatibility check.
     {
       "matchManagers": [
-        "docker-compose"
+        "custom.regex"
       ],
       "matchDatasources": [
         "docker"
@@ -167,7 +167,7 @@
     },
     {
       "matchManagers": [
-        "docker-compose"
+        "custom.regex"
       ],
       "matchDatasources": [
         "docker"
@@ -180,7 +180,7 @@
     },
     {
       "matchManagers": [
-        "docker-compose"
+        "custom.regex"
       ],
       "matchDatasources": [
         "docker"
@@ -193,7 +193,7 @@
     },
     {
       "matchManagers": [
-        "docker-compose"
+        "custom.regex"
       ],
       "matchDatasources": [
         "docker"
@@ -206,7 +206,7 @@
     },
     {
       "matchManagers": [
-        "docker-compose"
+        "custom.regex"
       ],
       "matchDatasources": [
         "docker"
@@ -219,7 +219,7 @@
     },
     {
       "matchManagers": [
-        "docker-compose"
+        "custom.regex"
       ],
       "matchDatasources": [
         "docker"

@@ -30,7 +30,7 @@ x-network: &network
 services:
   postgres15:
     <<: *postgres
-    image: postgres:15.20@sha256:dc4093953f104054d485ef4829eb20b7e72d7aec8851de75408333d4002f9dcd
+    image: ${POSTGRES15_IMAGE:?set in mise.toml, run compose through mise}
     ports:
       - "5415:5432"
     volumes:
@@ -41,7 +41,7 @@ services:
 
   postgres16:
     <<: *postgres
-    image: postgres:16.16@sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea
+    image: ${POSTGRES16_IMAGE:?set in mise.toml, run compose through mise}
     ports:
       - "5416:5432"
     volumes:
@@ -52,7 +52,7 @@ services:
 
   postgres17:
     <<: *postgres
-    image: postgres:17.12@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a
+    image: ${POSTGRES17_IMAGE:?set in mise.toml, run compose through mise}
     ports:
       - "5417:5432"
     volumes:
@@ -65,7 +65,7 @@ services:
   # mounts one level up; mounting at .../data makes the entrypoint refuse to start.
   postgres18:
     <<: *postgres
-    image: postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579
+    image: ${POSTGRES18_IMAGE:?set in mise.toml, run compose through mise}
     ports:
       - "5418:5432"
     volumes:
@@ -76,7 +76,7 @@ services:
 
   postgres19:
     <<: *postgres
-    image: postgres:19.0@sha256:f8f9045d6c44914ba11f543c384de341695e210d2af440c6b82a409de20a80c6
+    image: ${POSTGRES19_IMAGE:?set in mise.toml, run compose through mise}
     ports:
       - "5419:5432"
     volumes:
@@ -87,7 +87,7 @@ services:
 
   prometheus:
     <<: *network
-    image: quay.io/prometheus/prometheus:v3.17.0@sha256:6f3b8b7ead4fb2d146b89503b5d244ee51dfa58316badee0fabbbca78c141438
+    image: ${PROMETHEUS_IMAGE:?set in mise.toml, run compose through mise}
     ports:
       - "9090:9090"
     volumes:
@@ -121,7 +121,7 @@ services:
 
   grafana:
     <<: *network
-    image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+    image: ${GRAFANA_IMAGE:?set in mise.toml, run compose through mise}
     ports:
       - "3000:3000"
     environment:

@@ -34,6 +34,14 @@ GONOSUMDB = "github.com/rnaveiras/pgfresh"
 GOTOOLCHAIN = "local"
 # Kept for people who still use compose directly.
 COMPOSE_PROFILES = "default,postgres18"
+# Local stack images, read by compose.yaml and pitchfork.toml.
+POSTGRES15_IMAGE = "postgres:15.20@sha256:dc4093953f104054d485ef4829eb20b7e72d7aec8851de75408333d4002f9dcd"
+POSTGRES16_IMAGE = "postgres:16.16@sha256:ecbbbb0453093dc78b6b392958709fe7a7c631c1e860f0123ef4938c2c5246ea"
+POSTGRES17_IMAGE = "postgres:17.12@sha256:1b1eb5b6a5814539681da4115da7c68dba070af277f94e0a771b05d3b2ff4b3a"
+POSTGRES18_IMAGE = "postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579"
+POSTGRES19_IMAGE = "postgres:19.0@sha256:f8f9045d6c44914ba11f543c384de341695e210d2af440c6b82a409de20a80c6"
+PROMETHEUS_IMAGE = "quay.io/prometheus/prometheus:v3.17.0@sha256:6f3b8b7ead4fb2d146b89503b5d244ee51dfa58316badee0fabbbca78c141438"
+GRAFANA_IMAGE = "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2"
 
 # ---- Lint ------------------------------------------------------------------------------------------
 
