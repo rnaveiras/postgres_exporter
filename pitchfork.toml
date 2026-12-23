@@ -138,17 +138,19 @@ stop_signal = { signal = "SIGINT", timeout = "10s" }
 env = { PGHOST = "127.0.0.1", PGPORT = "5419", PGUSER = "postgres_exporter", PGPASSWORD = "postgres_exporter", PGDATABASE = "postgres", PGSSLMODE = "disable" }
 
 # ---- Prometheus + Grafana ------------------------------------------------------------------------
-# Host networking: Prometheus scrapes the exporter on 127.0.0.1:9187 whichever major it points at.
+# Published ports, not host networking: on macOS that is the container VM, so not every engine makes
+# its ports reachable from the Mac. host.docker.internal is how the containers reach the exporter,
+# which runs outside Docker on 9187 whichever major it points at.
 
 [daemons.prometheus]
-run = "exec docker run --rm --name pgexp-prometheus --network host -v $PWD/docker/prometheus.local.yml:/etc/prometheus/prometheus.yml:ro $PROMETHEUS_IMAGE"
+run = "exec docker run --rm --name pgexp-prometheus -p 127.0.0.1:9090:9090 -v $PWD/docker/prometheus.local.yml:/etc/prometheus/prometheus.yml:ro $PROMETHEUS_IMAGE"
 mise = true
 ready_http = "http://127.0.0.1:9090/-/ready"
 stop_signal = { signal = "SIGTERM", timeout = "10s" }
 hooks = { on_exit = "docker rm -f pgexp-prometheus >/dev/null 2>&1 || true" }
 
 [daemons.grafana]
-run = "exec docker run --rm --name pgexp-grafana --network host -e GF_SECURITY_ADMIN_USER=admin -e GF_SECURITY_ADMIN_PASSWORD=admin -e GF_USERS_ALLOW_SIGN_UP=false -e PROMETHEUS_URL=http://127.0.0.1:9090 -v $PWD/docker/grafana/provisioning:/etc/grafana/provisioning:ro -v $PWD/docker/grafana/dashboards:/etc/grafana/dashboards:ro $GRAFANA_IMAGE"
+run = "exec docker run --rm --name pgexp-grafana -p 127.0.0.1:3000:3000 -e GF_SECURITY_ADMIN_USER=admin -e GF_SECURITY_ADMIN_PASSWORD=admin -e GF_USERS_ALLOW_SIGN_UP=false -e PROMETHEUS_URL=http://host.docker.internal:9090 -v $PWD/docker/grafana/provisioning:/etc/grafana/provisioning:ro -v $PWD/docker/grafana/dashboards:/etc/grafana/dashboards:ro $GRAFANA_IMAGE"
 mise = true
 depends = ["prometheus"]
 ready_http = "http://127.0.0.1:3000/api/health"

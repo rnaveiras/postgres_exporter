@@ -1,5 +1,5 @@
 ---
-# Prometheus config for the pitchfork stack (host networking, see pitchfork.toml).
+# Prometheus config for the pitchfork stack (the exporter runs outside Docker, see pitchfork.toml).
 # docker/prometheus.yml is the compose equivalent with service-name targets.
 global:
   scrape_interval: 10s
@@ -15,4 +15,4 @@ scrape_configs:
       - targets: ["127.0.0.1:9090"]
   - job_name: "postgres"
     static_configs:
-      - targets: ["127.0.0.1:9187"]
+      - targets: ["host.docker.internal:9187"]
