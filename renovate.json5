@@ -1,9 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  // Everything else — schedule, timezone, PR limits, dashboard — comes from the
+  // shared preset; restating it here only invites drift.
   "extends": [
     "github>rnaveiras/.github:renovate.json5",
-    "config:best-practices",
-    ":semanticCommits",
     // Picks up `# renovate:` annotations in .github/workflows/*.yaml.
     "customManagers:githubActionsVersions"
   ],
@@ -63,21 +63,9 @@
   "vulnerabilityAlerts": {
     "branchTopic": "{{#if (containsString depName 'go.opentelemetry.io/')}}opentelemetry-go{{else}}{{{datasource}}}-{{{depNameSanitized}}}{{/if}}-vulnerability"
   },
-  "schedule": [
-    "before 9am on Saturday"
-  ],
-  "postUpdateOptions": [
-    "gomodTidy"
-  ],
   "reviewers": [
     "rnaveiras"
   ],
-  "timezone": "Europe/London",
-  "prHourlyLimit": 5,
-  "prConcurrentLimit": 10,
-  "dependencyDashboard": {
-    "enabled": true
-  },
   // compose.yaml runs one postgres service per supported major as a test
   // matrix, so no service may cross majors: an unpinned 15 would follow
   // upstream to 19 and silently drop 15 from coverage. One rule per major is
