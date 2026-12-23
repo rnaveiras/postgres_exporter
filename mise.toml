@@ -149,18 +149,23 @@ check() {
   if curl -fs -m 3 -o /dev/null "$2"; then state=up; else state=DOWN; failed=1; fi
   printf '%-11s %-5s %s\n' "$1" "$state" "$3"
 }
-check exporter http://127.0.0.1:9187/metrics http://127.0.0.1:9187/metrics
 check prometheus http://127.0.0.1:9090/-/ready http://127.0.0.1:9090
 check grafana http://127.0.0.1:3000/api/health http://127.0.0.1:3000
-if curl -fs -m 3 'http://127.0.0.1:9090/api/v1/query?query=up%7Bjob%3D%22postgres%22%7D' | grep -q ',"1"\]'; then
-  state=up
-else
-  state=DOWN; failed=1
-fi
-printf '%-11s %-5s %s\n' scrape "$state" "Prometheus -> exporter"
+# Every running Postgres should have a working exporter.
+majors=$(pitchfork list --project --status running | sed -n 's|.*/pg\([0-9]*\).*|\1|p')
+if [ -z "$majors" ]; then echo "postgres    DOWN  none running"; failed=1; fi
+for v in $majors; do
+  # Read through Prometheus, so this covers Prometheus -> exporter -> Postgres.
+  if curl -fs -m 3 "http://127.0.0.1:9090/api/v1/query?query=postgres_up%7Bpg_major%3D%22$v%22%7D" | grep -q ',"1"\]'; then
+    state=up
+  else
+    state=DOWN; failed=1
+  fi
+  printf '%-11s %-5s %s\n' "exporter-$v" "$state" "http://127.0.0.1:91$v/metrics"
+done
 exit "$failed"
 '''
 
 [tasks."stack:matrix"]
-description = "Start Postgres 15-19 side by side on ports 5415-5419"
+description = "Start Postgres 15-19 side by side, each with its exporter, plus Prometheus and Grafana"
 run = "pitchfork start --group matrix"

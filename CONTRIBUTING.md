@@ -55,7 +55,7 @@ change), Prometheus and Grafana in the background. Docker is required.
 ```sh
 mise run stack:up                 # Postgres 18 + exporter + Prometheus + Grafana
 PGEXP_PG=16 mise run stack:up     # same, scraping Postgres 16
-mise run stack:matrix             # Postgres 15 to 19 side by side
+mise run stack:matrix             # Postgres 15 to 19 side by side, each with its exporter
 mise run stack:status             # daemons, addresses and scrape health
 mise run stack:down               # stop everything
 pitchfork logs exporter-pg18      # follow one daemon
@@ -64,12 +64,13 @@ pitchfork logs exporter-pg18      # follow one daemon
 | Service | Address |
 |---|---|
 | Postgres `<major>` | `127.0.0.1:54<major>` (5415 to 5419), user `postgres`, password `postgres` |
-| Exporter | http://127.0.0.1:9187/metrics |
+| Exporter for Postgres `<major>` | `http://127.0.0.1:91<major>/metrics` (9115 to 9119) |
 | Prometheus | http://127.0.0.1:9090 |
 | Grafana | http://127.0.0.1:3000 (admin / admin) |
 
 The exporter connects as the least-privilege `postgres_exporter` role, created on every start by
-`docker/sql/monitoring-role.sql`. Only one exporter runs at a time because they all listen on 9187.
+`docker/sql/monitoring-role.sql`. Prometheus finds the exporters
+through labels on the Postgres containers and adds a `pg_major` label to their metrics.
 
 If a supervisor crash leaves a container behind, `pitchfork start` fails with a name clash. Clean up with:
 
