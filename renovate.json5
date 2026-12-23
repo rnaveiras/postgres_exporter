@@ -95,6 +95,17 @@
       ],
       "rangeStrategy": "bump"
     },
+    // integration/go.mod replaces this module with the local checkout, so its
+    // version is only a placeholder.
+    {
+      "matchManagers": [
+        "gomod"
+      ],
+      "matchPackageNames": [
+        "github.com/rnaveiras/postgres_exporter"
+      ],
+      "enabled": false
+    },
     // golangci-lint is pinned in mise.toml.
     {
       "matchDepNames": [
