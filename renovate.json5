@@ -75,7 +75,9 @@
   "timezone": "Europe/London",
   "prHourlyLimit": 5,
   "prConcurrentLimit": 10,
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   // compose.yaml runs one postgres service per supported major as a test
   // matrix, so no service may cross majors: an unpinned 15 would follow
   // upstream to 19 and silently drop 15 from coverage. One rule per major is
