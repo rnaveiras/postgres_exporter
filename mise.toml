@@ -1,7 +1,7 @@
 # Tool versions and developer entry points. Renovate keeps the versions moving.
 [tools]
 go = "1.27.5"
-golangci-lint = "2.15.0"
+golangci-lint = "2.16.0"
 hk = "2.18.0"
 pkl = "0.32.1"
 pitchfork = "2.27.0"
