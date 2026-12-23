@@ -83,4 +83,4 @@ replace github.com/rnaveiras/postgres_exporter => ../
 
 // pgxconn requires pgfresh v0.0.0, which only resolves inside the pgfresh repository through its own
 // replace directive. Map it to the published commit until pgfresh tags a release.
-replace github.com/rnaveiras/pgfresh v0.0.0 => github.com/rnaveiras/pgfresh v0.0.0-20260926162357-c8070852bca3
+replace github.com/rnaveiras/pgfresh => github.com/rnaveiras/pgfresh v0.0.0-20260926162357-c8070852bca3
