@@ -78,7 +78,8 @@ If a supervisor crash leaves a container behind, `pitchfork start` fails with a 
 docker ps -a --filter name=pgexp- -q | xargs -r docker rm -f
 ```
 
-Personal overrides (ports, image tags) go in `pitchfork.local.toml` (gitignored).
+Personal overrides (ports, image tags) go in `pitchfork.local.toml` (gitignored). `stack:status` always
+checks the default ports.
 
 `compose.yaml` describes the same stack for one-shot runs. Each Postgres major is a profile and
 listens on its own host port, so profiles can be combined:

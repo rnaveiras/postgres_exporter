@@ -151,12 +151,13 @@ check() {
 }
 check prometheus http://127.0.0.1:9090/-/ready http://127.0.0.1:9090
 check grafana http://127.0.0.1:3000/api/health http://127.0.0.1:3000
-# Every running Postgres should have a working exporter.
-majors=$(pitchfork list --project --status running | sed -n 's|.*/pg\([0-9]*\).*|\1|p')
+# Match either half of a pair, so one that stops alone is reported instead of dropping off the list.
+majors=$(pitchfork list --project --status running | sed -n 's|.*/\(exporter-\)*pg\([0-9]*\).*|\2|p' | sort -u)
 if [ -z "$majors" ]; then echo "postgres    DOWN  none running"; failed=1; fi
 for v in $majors; do
-  # Read through Prometheus, so this covers Prometheus -> exporter -> Postgres.
-  if curl -fs -m 3 "http://127.0.0.1:9090/api/v1/query?query=postgres_up%7Bpg_major%3D%22$v%22%7D" | grep -q ',"1"\]'; then
+  # Ask the exporter too: Prometheus keeps serving the last value for a while after Postgres stops.
+  if curl -fs -m 3 "http://127.0.0.1:91$v/metrics" | grep -q '^postgres_up 1$' &&
+    curl -fs -m 3 "http://127.0.0.1:9090/api/v1/query?query=postgres_up%7Bpg_major%3D%22$v%22%7D" | grep -q ',"1"\]'; then
     state=up
   else
     state=DOWN; failed=1
