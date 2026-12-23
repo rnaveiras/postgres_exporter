@@ -120,6 +120,18 @@
       ],
       "groupName": "prometheus"
     },
+    // client_golang exposes client_model types and can require its latest
+    // release, so separate PRs would overlap in go.mod.
+    {
+      "matchDatasources": [
+        "go"
+      ],
+      "matchPackageNames": [
+        "github.com/prometheus/client_golang",
+        "github.com/prometheus/client_model"
+      ],
+      "groupName": "Prometheus client Go modules"
+    },
     // Title for the security PR that vulnerabilityAlerts.branchTopic groups,
     // which would otherwise name only its first module.
     {
