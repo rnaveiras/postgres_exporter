@@ -82,7 +82,7 @@ Personal overrides (ports, image tags) go in `pitchfork.local.toml` (gitignored)
 listens on its own host port, so profiles can be combined:
 
 ```sh
-docker compose --profile default --profile postgres18 up -d
+mise exec -- docker compose --profile default --profile postgres18 up -d
 ```
 
 ## Integration tests
