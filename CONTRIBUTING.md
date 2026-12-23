@@ -56,6 +56,7 @@ change), Prometheus and Grafana in the background. Docker is required.
 mise run stack:up                 # Postgres 18 + exporter + Prometheus + Grafana
 PGEXP_PG=16 mise run stack:up     # same, scraping Postgres 16
 mise run stack:matrix             # Postgres 15 to 19 side by side
+mise run stack:status             # daemons, addresses and scrape health
 mise run stack:down               # stop everything
 pitchfork logs exporter-pg18      # follow one daemon
 ```

@@ -138,6 +138,29 @@ run = 'pitchfork start "exporter-pg${PGEXP_PG:-18}" prometheus grafana'
 description = "Stop every pitchfork daemon of this project"
 run = "pitchfork stop --group all"
 
+# pitchfork reports a daemon as running even when its port is unreachable, so check the addresses too.
+[tasks."stack:status"]
+description = "Show the local stack's daemons, addresses and scrape health (fails if anything is down)"
+run = '''
+pitchfork list --project | grep -v ' available'
+echo
+failed=0
+check() {
+  if curl -fs -m 3 -o /dev/null "$2"; then state=up; else state=DOWN; failed=1; fi
+  printf '%-11s %-5s %s\n' "$1" "$state" "$3"
+}
+check exporter http://127.0.0.1:9187/metrics http://127.0.0.1:9187/metrics
+check prometheus http://127.0.0.1:9090/-/ready http://127.0.0.1:9090
+check grafana http://127.0.0.1:3000/api/health http://127.0.0.1:3000
+if curl -fs -m 3 'http://127.0.0.1:9090/api/v1/query?query=up%7Bjob%3D%22postgres%22%7D' | grep -q ',"1"\]'; then
+  state=up
+else
+  state=DOWN; failed=1
+fi
+printf '%-11s %-5s %s\n' scrape "$state" "Prometheus -> exporter"
+exit "$failed"
+'''
+
 [tasks."stack:matrix"]
 description = "Start Postgres 15-19 side by side on ports 5415-5419"
 run = "pitchfork start --group matrix"
