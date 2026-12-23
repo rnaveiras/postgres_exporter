@@ -1,5 +1,5 @@
 ---
-# golangci-lint v2.15.0. Validate changes with `golangci-lint config verify`.
+# golangci-lint v2.16.0. Validate changes with `golangci-lint config verify`.
 version: "2"
 
 run:

@@ -142,7 +142,7 @@ func main() {
 	cfg, a, err := parseFlags(os.Args[1:], os.Stdout)
 	if err != nil {
 		parseErr := fmt.Errorf("error parsing command line arguments: %w", err)
-		fmt.Fprintln(os.Stderr, parseErr) // exiting anyway, a failed stderr write changes nothing
+		_, _ = fmt.Fprintln(os.Stderr, parseErr) // exiting anyway, a failed stderr write changes nothing
 		a.Usage(os.Args[1:])
 		os.Exit(exitCodeError)
 	}
@@ -151,7 +151,7 @@ func main() {
 	logLevel := new(slog.LevelVar)
 	logger, err := setupLogger(logLevel, cfg.LogFormat, cfg.LogLevel)
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err) // exiting anyway, a failed stderr write changes nothing
+		_, _ = fmt.Fprintln(os.Stderr, err) // exiting anyway, a failed stderr write changes nothing
 		os.Exit(exitCodeError)
 	}
 
