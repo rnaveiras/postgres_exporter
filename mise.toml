@@ -41,7 +41,7 @@ POSTGRES17_IMAGE = "postgres:17.12@sha256:1b1eb5b6a5814539681da4115da7c68dba070a
 POSTGRES18_IMAGE = "postgres:18.7@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579"
 POSTGRES19_IMAGE = "postgres:19.0@sha256:f8f9045d6c44914ba11f543c384de341695e210d2af440c6b82a409de20a80c6"
 PROMETHEUS_IMAGE = "quay.io/prometheus/prometheus:v3.17.0@sha256:6f3b8b7ead4fb2d146b89503b5d244ee51dfa58316badee0fabbbca78c141438"
-GRAFANA_IMAGE = "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2"
+GRAFANA_IMAGE = "grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7"
 
 # ---- Lint ------------------------------------------------------------------------------------------
 
