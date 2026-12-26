@@ -22,7 +22,7 @@ yamllint = "1.38.0"
 # (2025-09-18) instead of through their CI. Its gitHead 2eb9830 is the "Releasing 16 new packages" commit
 # in yarnpkg/berry. Remove the exemption when renovate stops depending on that version.
 bun = "1.5.0"
-"npm:renovate" = { version = "45.44.5", trust_policy_excludes = [
+"npm:renovate" = { version = "45.49.6", trust_policy_excludes = [
   "@yarnpkg/libzip@3.2.2",
 ] }
 
