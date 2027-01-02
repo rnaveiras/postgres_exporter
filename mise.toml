@@ -2,7 +2,7 @@
 [tools]
 go = "1.27.5"
 golangci-lint = "2.16.0"
-hk = "2.18.0"
+hk = "2.19.0"
 pkl = "0.33.2"
 pitchfork = "2.41.0"
 arbitre = "3.1.0"
